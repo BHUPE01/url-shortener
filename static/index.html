@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>URL Shortener</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>URL Shortener</h1>
+
+        <input
+            type="text"
+            id="urlInput"
+            placeholder="Enter long URL"
+        />
+
+        <button onclick="shortenURL()">Shorten</button>
+
+        <p id="result"></p>
+    </div>
+
+    <script>
+        async function shortenURL() {
+            const url = document.getElementById("urlInput").value;
+            const result = document.getElementById("result");
+
+            if (!url) {
+                result.innerText = "Please enter a URL";
+                return;
+            }
+
+            try {
+                const res = await fetch("/shorten", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ url })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    result.innerText = "Error shortening URL";
+                    return;
+                }
+
+                const shortLink = `${window.location.origin}/r/${data.short_url}`;
+                result.innerHTML = `Short URL: <a href="${shortLink}" target="_blank">${shortLink}</a>`;
+            } catch (err) {
+                result.innerText = "Server error";
+            }
+        }
+    </script>
+</body>
+</html>
